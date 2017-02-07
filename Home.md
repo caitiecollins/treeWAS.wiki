@@ -1,4 +1,8 @@
 
+
+# *treeWAS*: A phylogenetic tree-based approach to genome-wide association studies in microbes
+
+
 <!-- ########################################################################################################## -->
 ## Introduction
 <!-- ########################################################################################################## -->
@@ -35,55 +39,43 @@ values lying above this threshold are deemed to be significantly associated to t
 
 By default, three measures of association are used to identify significant loci within *treeWAS*.
 
-<!-- ![Equation Notation](figs/Eqn_Legend_genotype.JPG) -->
-
-```{r fig.width=2, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/Eqn_Legend_genotype.png")
- grid.raster(img)
-```
+[Equation Notation](pkg/vignettes/figs/Eqn_Legend_genotype.png) 
 
 *Equations below use the following notation:*
 
-* $g$ = Genotypic state...
-* $p$ = Phenotypic state...
-* $anc$ = ... at ancestral nodes
-* $des$ = ... at descendant nodes
-* $n_{term}$ = Number of terminal nodes 
-* $n_{branch}$ = Number of branches
+* G = Genotypic state...
+* P = Phenotypic state...
+* a = ... at ancestral nodes
+* d = ... at descendant nodes
+* Nterm = Number of terminal nodes 
+<!-- * Nbranch = Number of branches -->
 
+***
+> **Terminal**:
+>
+> The `terminal` test solves the following equation, for each genetic locus, at the terminal nodes of the tree only:
+>
+> *Terminal = | (1/Nterm)*((Pd*Gd) - (1 - Pd)*Gd - Pd*(1 - Gd) + (1 - Pd)*(1 - Gd)) |*
+>
+> The `terminal` test is a sample-wide test of association that seeks to identify broad patterns of correlation between genetic loci and the phenotype, without relying on inferences drawn from reconstructions of the ancestral states.
 
-> Terminal
->   : The `terminal` test solves the following equation, for each genetic locus, at the terminal nodes of the tree only:
-$$
-\begin{align}
-Terminal = | \sum_{i = 1}^{n_{term}}\frac{1}{n_{term}}(&p_{i}^{des}g_{i}^{des}\ -\ (1 - p_{i}^{des})g_{i}^{des}\ -\ \\
-&p_{i}^{des}(1 - g_{i}^{des})\ +\ (1 - p_{i}^{des})(1 - g_{i}^{des}))\ |
-\end{align}
-$$
->   : The `terminal` test is a sample-wide test of association that seeks to identify broad patterns of correlation between genetic loci and the phenotype, without relying on inferences drawn from reconstructions of the ancestral states.
+***
+> **Simultaneous**:
+>
+> The `simultaneous` test solves the following equation, for each genetic locus, across each branch in the tree.
+> 
+> *Simultaneous = | (Pa - Pd)*(Ga - Gd) |*
+>
+>  This allows for the identification of simultaneous substitutions in both the genetic locus and phenotypic variable on the same branch of the phylogenetic tree (or parallel change in non-binary data). Simultaneous substitutions are an indicator of a deterministic relationship between genotype and phenotype. Moreover, because this score is not negatively impacted by the lack of association on other branches, it may be able to detect associations occurring through complementary pathways (i.e., in some clades but not others).
 
-> Simultaneous
->   : The `simultaneous` test solves the following equation, for each genetic locus, across each branch in the tree. 
-$$
-\begin{align}
-Simultaneous = |\sum_{i = 1}^{n_{branch}}(p_i^{anc} - p_i^{des})(g_i^{anc} - g_i^{des})\ |
-\end{align}
-$$
->   : This allows for the identification of simultaneous substitutions in both the genetic locus and phenotypic variable on the same branch of the phylogenetic tree (or parallel change in non-binary data). Simultaneous substitutions are an indicator of a deterministic relationship between genotype and phenotype. Moreover, because this score is not negatively impacted by the lack of association on other branches, it may be able to detect associations occurring through complementary pathways (i.e., in some clades but not others).
-
-> Subsequent
->   : The `subsequent` test solves the following equation, for each genetic locus, across each branch in the tree:
-$$
-\begin{align}
-Subsequent = |\sum_{i = 1}^{n_{branch}}\ \ 
-(&\frac{4}{3}(p_i^{anc}g_i^{anc})\ +\ \frac{2}{3}(p_i^{anc}g_i^{des})\ +\ \\
-& \frac{2}{3}(p_i^{des}g_i^{anc})\ +\ \frac{4}{3}(p_i^{des}g_i^{des})\ -\ \\
-& p_i^{anc}\ -\ p_i^{des}\ -\ g_i^{anc}\ -\ g_i^{des}\ +\ 1)\ |
-\end{align}
-$$
->   : Calculating this metric across all branches of the tree allows us to measure in what proportion of tree branches we expect the genotype and phenotype to be in the same state. By drawing on inferences from the ancestral state reconstructions as well as the terminal states, this score may allows us to identify broad, if imperfect, patterns of association.
+***
+> **Subsequent**:
+>
+> The `subsequent` test solves the following equation, for each genetic locus, across each branch in the tree:
+>
+> *Subsequent = | ((4/3)*(Pa*Ga) + (2/3)*(Pa*Gd) + (2/3)*(Pd*Ga) + (4/3)*(Pd*Gd) - Pa - Pd - Ga - Gd + 1) |*
+>
+> Calculating this metric across all branches of the tree allows us to measure in what proportion of tree branches we expect the genotype and phenotype to be in the same state. By drawing on inferences from the ancestral state reconstructions as well as the terminal states, this score may allows us to identify broad, if imperfect, patterns of association.
 
 
 <!-- >   : $Subsequent = | 4/3(Pa*Ga) + 2/3(Pa*Gd) + 2/3(Pd*Ga) + 4/3(Pd*Gd) - Pa - Pd - Ga - Gd + 1 |$ -->
@@ -106,63 +98,56 @@ At present, *treeWAS* is being hosted on GitHub at <https://github.com/caitiecol
 
 The most up-to-date version of *treeWAS* can be easily installed directly within R, using the `devtools` package. 
 
-
-```{r, echo=FALSE, include=FALSE}
-#  library(knitr)
-# opts_chunk$set(fig.path='figs', fig.keep='high', dev='pdf', fig.width=7, fig.height=7,
-# tidy=FALSE, warning=FALSE, fig.show="asis", fig.align='center', out.width=".8\\textwidth")
-## set syntax-highlighting color theme for R code?
-# opts_knit$set(out.format = "latex")
-# thm <- knit_theme$get("acid")  # parse the theme to a list
-# knit_theme$set(thm)
-```
-<!--
- if(!"devtools" %in% .packages()){
-  if(!"devtools" %in% installed.packages()){}} -->
-  
-```{r, eval=FALSE, highlight=TRUE}
+  ```{r, eval=FALSE, highlight=TRUE}
 ## install devtools, if necessary:
 install.packages("devtools", dep=TRUE)
 library(devtools)
 
 ## install treeWAS from github:
-install_github("caitiecollins/treeWAS/pkg")
+install_github("caitiecollins/treeWAS/pkg", build_vignettes = TRUE)
 library(treeWAS)
 ```
 
-```{r, echo=FALSE, include=FALSE}
-library(treeWAS, quietly = TRUE, verbose=FALSE)
-```
 
+To open the vignette from within R (recommended if any formatted elements are not rendering properly where you are currently reading this), run `browseVignettes` and click on the `HTML` hyperlink:
+```{r, eval=FALSE}
+browseVignettes("treeWAS")
+```
 
 <!-- ########################################################################################################## -->
 ## Data
 <!-- ########################################################################################################## -->
 
+### Required Elements
+<!-- ########################################################################################################## -->
 To carry out a GWAS using *treeWAS*, the following data is **required**:
 
-> A genetic dataset
+> **A genetic dataset**
 >   : A matrix containing binary genetic data (whether this encodes SNPs, gene presence/absence, etc. is up to you). Individuals should be in the rows, and genetic variables in the columns. Both rows and columns must be appropriately labelled. 
   
-> A phenotypic variable
+> **A phenotypic variable**
 >   : A vector containing either a binary or continuous variable encoding the phenotype for each individual. Each element should have a name that corresponds to the row labels of the genetic data matrix (though the order does not matter). 
 
 
+### Optional Elements
+<!-- ########################################################################################################## -->
 The following **optional** elements can also be provided by the user or, alternatively, these can be generated automatically by the `treeWAS` function:
 
-> A phylogenetic tree
+> **A phylogenetic tree**
 >   : An object of class `phylo` (from the *ape* package), containing a phylogenetic tree. Tip labels are required and must correspond to both the row labels of the genetic data matrix and the names of the phenotypic variable (again, the order does not matter). 
   
-> An ancestral state reconstruction of the genotype
+> **An ancestral state reconstruction of the genotype**
 >   : A reconstruction of the ancestral states of all loci in the genetic dataset, at all internal nodes. This should include the original states at the terminal nodes and have the same number of columns as the input genetic data matrix. The number of rows should be equal to the total number of nodes in the tree, including the terminal nodes (in rows 1:N). It must be reconstructed with either parsimony or ML (see `?treeWAS`) for consistency with th reconstruction of the ancestral states of the simulated genetic dataset within *treeWAS*.
   
 <!-- NOTE TO SELF: ADD CHECK FOR (ORDER OF) ROW LABELS TO ENSURE CONSISTENCY BTW INPUTTED SNPS.RECONSTRUCTION AND SNPS + PHEN.RECONSTRUCTION, PHEN -->
 
-> An ancestral state reconstruction of the phenotype
+> **An ancestral state reconstruction of the phenotype**
 >   : A reconstruction of the ancestral states of the phenotypic variable at all nodes in the tree, including the original states at the terminal nodes (at positions 1:N). 
 
 &nbsp;
 
+### Example Data
+<!-- ########################################################################################################## -->
 We will use the data stored within *treeWAS* as an example throughout this section of the vignette. We load the data using the `data` function and examine its structure below:
 
 ```{r, highlight=TRUE}
@@ -191,12 +176,7 @@ data(phen.plot.col)
 plot.phen(tree, phen.nodes=phen.plot.col$all.nodes)
 ```
 
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/tree_phen_eg.png")
- grid.raster(img)
-```
+[Tree showing Phenotype](pkg/vignettes/figs/tree_phen_eg.png)
 
 
 
@@ -206,6 +186,7 @@ img <- readPNG("figs/tree_phen_eg.png")
 Before entering the genetic and phenotypic data into the `treeWAS` function, the user must ensure that the data is in the appropriate format.
 
 ### Labels:
+<!-- ########################################################################################################## -->
 The genetic data matrix, phenotype, and phylogenetic tree (terminal nodes) 
 should all be labelled with corresponding sets of names for the individuals.
  
@@ -231,6 +212,7 @@ all(rownames(snps) %in% names(phen))
 The above checks are run within `treeWAS`, but it may be worthwhile to confirm for yourself that all labels are present and look correct.
 
 ### Biallelic loci:
+<!-- ########################################################################################################## -->
 If, in the genetic data matrix, redundant columns are present for binary loci
 (ie. Denoting the state of the second allele as the inverse of the previous colummn), these should be removed.
 For loci with more than two alleles, all columns should be retained. 
@@ -247,7 +229,7 @@ for example, if you have deliberately duplicated columns without subsequently ge
 
 &nbsp;
 
-Before running the `get.binry.snps` function, you can check the suffixes of the genetic data matrix's column names using another small function in *treeWAS*, `keepLastN`, which allows you to keep the last N characters of a variable or vector:
+Before running the `get.binary.snps` function, you can check the suffixes of the genetic data matrix's column names using another small function in *treeWAS*, `keepLastN`, which allows you to keep the last N characters of a variable or vector:
 
 ```{r}
 suffixes <- keepLastN(colnames(snps), n = 2)
@@ -260,6 +242,7 @@ snps <- get.binary.snps(snps)
 
 
 ### Missing data:
+<!-- ########################################################################################################## -->
 Missing data is permitted (denoted by `NA` values only) in the genetic data matrix, 
 but if more than 50% of any column is composed of NAs,
 we recommend that this column be removed from the dataset. This will be done automatically within `treeWAS`. 
@@ -416,108 +399,55 @@ For large datasets, if you find you are running into errors relating to `memory.
 ## Interpreting Output
 <!-- ########################################################################################################## -->
 
+
+### Plots
+<!-- ########################################################################################################## -->
 If `plot.null.dist` is set to `TRUE`, the null distributions and findings will be plotted for each association score. If `plot.dist` is `TRUE`, a distribution of the values will be plotted for each association score. And if `plot.manhattan` is set to `TRUE`, a manhattan plot will show the values for each each association score, with a threshold delineating the significant findings from the insignificant. 
 
 By default, `plot.null.dist` is set to `TRUE`. 
 
-<!--
+[Null distribution ("Terminal" test)](pkg/vignettes/figs/plot_hist_terminal.png) 
 
-```{r fig.width=8, fig.height=4, fig.align = "left", echo=FALSE, eval=FALSE}
-# rl <- lapply(list("p1.png", "p2.png"), png::readPNG)
-# gl <- lapply(rl, grid::rasterGrob)
-# do.call(gridExtra::grid.arrange, gl)
+[Null distribution ("Simultaneous" test)](pkg/vignettes/figs/plot_hist_simultaneous.png)
 
-library(png)
-library(grid)
-library(ggplot2)
-img1 <- readPNG("figs/plot_hist_terminal.png")
-img2 <- readPNG("figs/plot_hist_simultaneous.png")
-img3 <- readPNG("figs/plot_hist_subsequent.png")
-
-# par(mfrow=c(3,1))
-# grid.raster(img1)
-# grid.raster(img2)
-# grid.raster(img3)
-
-img <- list(img1, img2, img3)
-ml <- marrangeGrob(img, nrow=1, ncol=3)
-ml
-```
-
--->
-
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_hist_terminal.png")
- grid.raster(img)
-```
-
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_hist_simultaneous.png")
- grid.raster(img)
-```
-
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_hist_subsequent.png")
- grid.raster(img)
-```
-
+[Null distribution ("Subsequent" test)](pkg/vignettes/figs/plot_hist_subsequent.png)
 
 
 
 By default, `plot.manhattan` is also set to `TRUE`.
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_manhattan_terminal.png")
- grid.raster(img)
-```
 
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_manhattan_simultaneous.png")
- grid.raster(img)
-```
+[Manhattan plot ("Terminal" test)](pkg/vignettes/figs/plot_manhattan_terminal.png)
 
-```{r fig.width=3, fig.height=4, fig.align = "left", echo=FALSE}
-library(png)
-library(grid)
-img <- readPNG("figs/plot_manhattan_subsequent.png")
- grid.raster(img)
-```
+[Manhattan plot ("Simultaneous" test)](pkg/vignettes/figs/plot_manhattan_simultaneous.png)
 
+[Manhattan plot ("Subsequent" test)](pkg/vignettes/figs/plot_manhattan_subsequent.png)
+
+
+### Output Returned
+<!-- ########################################################################################################## -->
 The `treeWAS` function returns a list containing one element comprising the complete pooled set of findings, as well as one element for each of the association scores applied (by default, three). 
 
 Each list element contains the following:
 
-`corr.dat`
-  : The association score values associated with the loci in the real genetic dataset.
-`corr.sim`
-  : The association score values associated with the loci in the simulated null dataset.
-`p.vals`
-  : The p-values associated with the loci in the real genetic dataset for this association score.
-`sig.thresh`
-  : The threshold of significance. 
-`sig.snps`
-  : A data frame describing the genetic loci identified as significant.
-`min.p.value`
-  : The minimum p-value. P-values listed as zero can only truly be defined as below this value.
+* `corr.dat`: The association score values associated with the loci in the real genetic dataset.
+* `corr.sim`: The association score values associated with the loci in the simulated null dataset.
+* `p.vals`: The p-values associated with the loci in the real genetic dataset for this association score.
+* `sig.thresh`: The threshold of significance. 
+* `sig.snps`: A data frame describing the genetic loci identified as significant.
+* `min.p.value`: The minimum p-value. P-values listed as zero can only truly be defined as below this value.
 
-Because `treeWAS` returns a large volume of data, it is recommended that the `print.treeWAS` function is used to examine the set of results identified:
-
+### Printing Output
+<!-- ########################################################################################################## -->
+Because `treeWAS` returns a large volume of data, it is recommended that the `print.treeWAS` function is used to examine the set of results identified. 
+Note that `print.treeWAS` is just the `print` function for an object of class `treeWAS`:
 ```{r, eval=TRUE, echo=FALSE, include=FALSE}
+## Example output:
 data(treeWAS.out)
 out <- treeWAS.out
+class(out) # treeWAS
 ```
 
 ```{r, eval=TRUE}
-
 print(out, sort.by.p=FALSE)
 
 ```
@@ -531,6 +461,9 @@ print(out, sort.by.p=FALSE)
 
 The *treeWAS* R package has also been designed to work with the output of [ClonalFrameML](https://github.com/xavierdidelot/ClonalFrameML). By using the simple `read.CFML` function, you can convert the output of ClonalFrameML into a form suitable for input into `treeWAS`.
 
+
+### The Data
+<!-- ########################################################################################################## -->
 <!-- For purposes of illustration, the output of the example from the [ClonalFrameML wiki](https://github.com/xavierdidelot/ClonalFrameML/wiki) has been stored within *treeWAS*. -->
 
 For practice using ClonalFrameML, [download](http://www.danielwilson.me.uk/files/cfml.tgz) the ClonalFrameML example data and follow the steps on the wiki to arrive at the `example.output` dataset. To run the example below, replace the prefix with the path to the `example.output` dataset on your computer or to another set of output from ClonalFrameML containing:
@@ -546,9 +479,11 @@ data(example.output)
 ```
 -->
 
+### Convert the Data
+<!-- ########################################################################################################## -->
 To convert the data, use the `read.CFML` function:
 ```{r, eval=FALSE}
-prefix <- "./exmple.output"
+prefix <- "./example.output"
 dat <- read.CFML(prefix=prefix)
 ```
 
@@ -561,7 +496,8 @@ index <- foo$index
 dist <- foo$dist
 ```
 
-
+### More Data Processing
+<!-- ########################################################################################################## -->
 Convert the `DNAbin` object containing the genetic dataset into a binary `snps` matrix,
 and expand the unique columns back into the entire dataset:
 ```{r, eval=FALSE}
@@ -585,9 +521,11 @@ toKeep <- 1:N
 snps <- snps.rec[toKeep, ]
 ```
 
+### Input & Arguments
+<!-- ########################################################################################################## -->
 You can now run `treeWAS` using this `snps` matrix, and the `tree` returned from `read.CFML`. 
 
-Instead of supplying `snps.rec` to the argument `snps.reconstruction`, it may be worth (re-)creating the ancestral state reconstruction within \code{treeWAS}. This is recommended, provided the dataset you are working with is not very large, in case any inconsistencies exist between the reconstruction performed by ClonalFrameML and that run within `treeWAS` (which will also be applied to the simulated null dataset). 
+Instead of supplying `snps.rec` to the argument `snps.reconstruction`, it may be worth (re-)creating the ancestral state reconstruction within `treeWAS`. This is recommended, provided the dataset you are working with is not very large, in case any inconsistencies exist between the reconstruction performed by ClonalFrameML and that run within `treeWAS` (which will also be applied to the simulated null dataset). 
 
 The `dist` object can be provided in the `n.subs` argument, though you may also leave this `NULL` and have `treeWAS` recreate `n.subs` internally, again in case there is any discrepancy between the internal and external methods or reconstruction.
 
@@ -603,7 +541,8 @@ str(phen)
 table(phen)
 ```
 
-
+### Running treeWAS
+<!-- ########################################################################################################## -->
 You can now run `treeWAS` using the converted ClonalFrameML output:
 ```{r, eval=FALSE}
 
@@ -647,7 +586,4 @@ The *treeWAS* R package is still in its early days. As such, you may encounter a
 There may be a feature absent from *treeWAS* that you wish could be performed by the R package. We welcome your suggestions and invite you to [Place a Feature Request](https://github.com/caitiecollins/treeWAS/issues/new) on our [Issues Page](https://github.com/caitiecollins/treeWAS/issues). 
 
 We are working towards a number of features in the near future, for example, allowing *treeWAS* to handle non-binary categorical phenotypes. 
-
-
-
 
