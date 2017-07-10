@@ -41,7 +41,9 @@ browseVignettes("treeWAS")
 
 
 <!-- ########################################################################################################## -->
-# More
+# *But wait.. there's more!*
 <!-- ########################################################################################################## -->
 
-There's lots more content in the Wiki! Click on the links in this page's sidebar to access the *treeWAS* documentation you're looking for. 
+There's lots more content in the Wiki! 
+
+Click on the links in this page's sidebar to access the *treeWAS* documentation you're looking for. 
