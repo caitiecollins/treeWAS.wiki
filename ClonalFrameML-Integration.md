@@ -1,13 +1,8 @@
 
-
-<!-- ########################################################################################################## -->
-## Integration with ClonalFrameML
-<!-- ########################################################################################################## -->
-
 The *treeWAS* R package has also been designed to work with the output of [ClonalFrameML](https://github.com/xavierdidelot/ClonalFrameML). By using the simple `read.CFML` function, you can convert the output of ClonalFrameML into a form suitable for input into `treeWAS`.
 
 
-### The Data
+# The Data
 <!-- ########################################################################################################## -->
 <!-- For purposes of illustration, the output of the example from the [ClonalFrameML wiki](https://github.com/xavierdidelot/ClonalFrameML/wiki) has been stored within *treeWAS*. -->
 
@@ -24,7 +19,7 @@ data(example.output)
 ```
 -->
 
-### Convert the Data
+## Convert the Data
 <!-- ########################################################################################################## -->
 To convert the data, use the `read.CFML` function:
 ```{r, eval=FALSE}
@@ -46,7 +41,7 @@ n.subs <- dat$n.subs
 snps.rec <- dat$snps.rec
 ```
 
-### More Data Processing
+## More Data Processing
 <!-- ########################################################################################################## -->
 Convert the `DNAbin` object containing the genetic dataset into a binary `snps` matrix,
 and expand the unique columns back into the entire dataset:
@@ -71,7 +66,7 @@ toKeep <- 1:N
 snps <- snps.rec[toKeep, ]
 ```
 
-### Input & Arguments
+# Input & Arguments
 <!-- ########################################################################################################## -->
 You can now run `treeWAS` using this `snps` matrix, and the `tree` returned from `read.CFML`. 
 
@@ -91,7 +86,7 @@ str(phen)
 table(phen)
 ```
 
-### Running treeWAS
+# Running treeWAS
 <!-- ########################################################################################################## -->
 You can now run `treeWAS` using the converted ClonalFrameML output:
 ```{r, eval=FALSE}
