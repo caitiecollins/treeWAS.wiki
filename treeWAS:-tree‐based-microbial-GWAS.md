@@ -4,9 +4,9 @@
 <!-- ########################################################################################################## -->
 
 
-The *treeWAS* R package allows users to apply our phylogenetic tree-based appraoch to Genome-Wide Association Studies (GWAS) to microbial genetic and phenotypic data. 
+The *treeWAS* R package allows users to apply our phylogenetically-informed Genome-Wide Association Studies (GWAS) approach to microbial genetic and phenotypic data. 
 In short, *treeWAS* measures the statistical association between a phenotype of interest and the genotype at all loci, with the aim of identifying significant associations, while correcting for the confounding effects of clonal population structure and homologous recombination. 
-*treeWAS* is applicable to both bacterial and viral genetic data from both the core and accessory genomes, and to both binary and continuous phenotypes.
+*treeWAS* is applicable to both bacterial and viral genetic data from both the core and accessory genomes, and to binary, continuous, and categorical phenotypes.
 
 
 
